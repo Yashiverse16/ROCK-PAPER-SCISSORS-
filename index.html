@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A premium Rock Paper Scissors game with neon aesthetics, particle effects, AI opponent, and Web Audio API sound effects." />
+  <title>⚡ YASHI RPS — Rock Paper Scissors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Particle canvas -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span class="logo-text">YASHI<span class="logo-accent">RPS</span></span>
+      </div>
+      <nav class="header-nav" aria-label="Game navigation">
+        <button id="btn-rules" class="nav-btn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Rules
+        </button>
+        <button id="btn-settings" class="nav-btn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Settings
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== MAIN GAME ===== -->
+  <main id="main-content">
+
+    <!-- SCOREBOARD -->
+    <section class="scoreboard glass-panel" aria-label="Scoreboard">
+      <div class="score-block score-player">
+        <span class="score-label">YOU</span>
+        <span class="score-number" id="score-player">0</span>
+        <span class="score-streak" id="streak-player">🔥 0 streak</span>
+      </div>
+
+      <div class="score-center">
+        <div class="match-badge" id="match-label">Best of 5</div>
+        <div class="vs-badge">VS</div>
+        <div class="round-counter" id="round-count">Round 1</div>
+      </div>
+
+      <div class="score-block score-ai">
+        <span class="score-label">AI</span>
+        <span class="score-number" id="score-ai">0</span>
+        <span class="score-streak" id="streak-ai">🔥 0 streak</span>
+      </div>
+    </section>
+
+    <!-- ARENA -->
+    <section class="arena glass-panel" id="arena" aria-live="polite" aria-label="Battle arena">
+      <div class="arena-side arena-left" id="arena-player">
+        <div class="arena-choice idle" id="arena-player-choice">
+          <span class="choice-emoji" id="player-emoji">❓</span>
+        </div>
+        <span class="arena-tag">You</span>
+      </div>
+
+      <div class="arena-center">
+        <div class="arena-result" id="arena-result">
+          <span id="result-text">Make your move!</span>
+        </div>
+      </div>
+
+      <div class="arena-side arena-right" id="arena-ai">
+        <div class="arena-choice idle" id="arena-ai-choice">
+          <span class="choice-emoji" id="ai-emoji">❓</span>
+        </div>
+        <span class="arena-tag">AI</span>
+      </div>
+    </section>
+
+    <!-- CHOICE CARDS -->
+    <section class="choice-section" aria-label="Select your weapon">
+      <p class="choose-prompt">— Choose your weapon —</p>
+      <div class="choice-cards" role="group" aria-label="Rock Paper Scissors options">
+
+        <button class="choice-card rock" id="card-rock" data-choice="rock" aria-label="Rock — crushes scissors">
+          <div class="card-glow rock-glow"></div>
+          <div class="card-inner">
+            <span class="card-emoji" aria-hidden="true">🪨</span>
+            <span class="card-name">Rock</span>
+            <span class="card-desc">Crushes Scissors</span>
+          </div>
+          <div class="card-shine"></div>
+        </button>
+
+        <button class="choice-card paper" id="card-paper" data-choice="paper" aria-label="Paper — covers rock">
+          <div class="card-glow paper-glow"></div>
+          <div class="card-inner">
+            <span class="card-emoji" aria-hidden="true">📄</span>
+            <span class="card-name">Paper</span>
+            <span class="card-desc">Covers Rock</span>
+          </div>
+          <div class="card-shine"></div>
+        </button>
+
+        <button class="choice-card scissors" id="card-scissors" data-choice="scissors" aria-label="Scissors — cuts paper">
+          <div class="card-glow scissors-glow"></div>
+          <div class="card-inner">
+            <span class="card-emoji" aria-hidden="true">✂️</span>
+            <span class="card-name">Scissors</span>
+            <span class="card-desc">Cuts Paper</span>
+          </div>
+          <div class="card-shine"></div>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ROUND HISTORY -->
+    <section class="history-section glass-panel" aria-label="Match history">
+      <div class="history-header">
+        <h2 class="history-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h4"/></svg>
+          Round History
+        </h2>
+        <button id="btn-reset" class="reset-btn" aria-label="Start new game">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          New Game
+        </button>
+      </div>
+      <div class="history-log" id="history-log" role="list"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== RULES MODAL ===== -->
+  <div class="modal-overlay hidden" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal glass-panel">
+      <button class="modal-close" id="close-rules" aria-label="Close rules dialog">✕</button>
+      <h2 id="rules-title" class="modal-title">📖 How to Play</h2>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <span class="rule-emoji">🪨</span>
+          <strong>Rock</strong>
+          <p>Crushes ✂️ Scissors<br/>Loses to 📄 Paper</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-emoji">📄</span>
+          <strong>Paper</strong>
+          <p>Covers 🪨 Rock<br/>Loses to ✂️ Scissors</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-emoji">✂️</span>
+          <strong>Scissors</strong>
+          <p>Cuts 📄 Paper<br/>Loses to 🪨 Rock</p>
+        </div>
+      </div>
+      <div class="rules-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        The AI uses a <strong>pattern-prediction algorithm</strong> that tracks your recent move history — stay unpredictable to win!
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div class="modal-overlay hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal glass-panel">
+      <button class="modal-close" id="close-settings" aria-label="Close settings dialog">✕</button>
+      <h2 id="settings-title" class="modal-title">⚙️ Settings</h2>
+
+      <div class="setting-group">
+        <span class="setting-label">Match Length</span>
+        <div class="radio-group" id="match-length" role="radiogroup" aria-label="Match length">
+          <label class="radio-option"><input type="radio" name="match" id="match-3" value="3" /> Best of 3</label>
+          <label class="radio-option"><input type="radio" name="match" id="match-5" value="5" checked /> Best of 5</label>
+          <label class="radio-option"><input type="radio" name="match" id="match-10" value="10" /> Best of 10</label>
+          <label class="radio-option"><input type="radio" name="match" id="match-inf" value="0" /> ∞ Infinite</label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">AI Difficulty</span>
+        <div class="radio-group" id="ai-difficulty" role="radiogroup" aria-label="AI difficulty">
+          <label class="radio-option"><input type="radio" name="difficulty" id="diff-easy" value="easy" /> Easy (Random)</label>
+          <label class="radio-option"><input type="radio" name="difficulty" id="diff-normal" value="normal" checked /> Normal</label>
+          <label class="radio-option"><input type="radio" name="difficulty" id="diff-hard" value="hard" /> Hard (Predictive)</label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="toggle-row">
+          <span class="setting-label" id="label-sound">Sound Effects</span>
+          <label class="toggle-switch" aria-labelledby="label-sound">
+            <input type="checkbox" id="toggle-sound" checked />
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span class="setting-label" id="label-particles">Particle Effects</span>
+          <label class="toggle-switch" aria-labelledby="label-particles">
+            <input type="checkbox" id="toggle-particles" checked />
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-group stats-panel">
+        <span class="setting-label">All-Time Stats</span>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-val" id="stat-wins">0</span>
+            <span class="stat-lbl">Wins</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-val" id="stat-losses">0</span>
+            <span class="stat-lbl">Losses</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-val" id="stat-draws">0</span>
+            <span class="stat-lbl">Draws</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-val" id="stat-best-streak">0</span>
+            <span class="stat-lbl">Best Streak</span>
+          </div>
+        </div>
+        <button id="btn-clear-stats" class="clear-stats-btn">🗑️ Reset All Stats</button>
+      </div>
+
+      <button id="btn-apply-settings" class="apply-btn">Apply & Close ✓</button>
+    </div>
+  </div>
+
+  <!-- ===== MATCH OVER MODAL ===== -->
+  <div class="modal-overlay hidden" id="modal-match-over" role="dialog" aria-modal="true" aria-labelledby="match-over-title">
+    <div class="modal match-over-modal glass-panel">
+      <div class="match-result-icon" id="match-result-icon">🏆</div>
+      <h2 id="match-over-title" class="modal-title match-over-title">Match Complete!</h2>
+      <p class="match-over-sub" id="match-over-sub">You win the match!</p>
+      <div class="match-over-scores">
+        <div class="mos-block">
+          <span class="mos-label">You</span>
+          <span class="mos-val" id="mos-player">0</span>
+        </div>
+        <div class="mos-sep">—</div>
+        <div class="mos-block">
+          <span class="mos-label">AI</span>
+          <span class="mos-val" id="mos-ai">0</span>
+        </div>
+      </div>
+      <button id="btn-play-again" class="apply-btn">⚡ Play Again</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
